@@ -36,7 +36,7 @@ function jsonResponse(body, status = 200) {
 }
 
 export default async (req) => {
-  const store = getStore('christmas-cards');
+  const store = getStore({ name: 'christmas-cards', consistency: 'strong' });
 
   if (req.method === 'GET') {
     const url = new URL(req.url);
