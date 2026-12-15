@@ -38,15 +38,12 @@
     const discEl = document.getElementById('music-disc');
     if (!root || !btnToggle || !discEl) return;
 
-    // Determine initial track from personalized ?d=... if present
+    // Determine initial track from personalized ?id=... or ?d=... if present
     let currentIndex = 0;
-    if (global.ChristmasPersonalize) {
-      const encoded = global.ChristmasPersonalize.getEncodedParam();
-      if (encoded) {
-        const data = await global.ChristmasPersonalize.decodeWishes(encoded);
-        if (data && data.m) {
-          currentIndex = findTrackIndexById(data.m);
-        }
+    if (global.ChristmasPersonalize && global.ChristmasPersonalize.loadCurrentWishes) {
+      const data = await global.ChristmasPersonalize.loadCurrentWishes();
+      if (data && data.m) {
+        currentIndex = findTrackIndexById(data.m);
       }
     }
 

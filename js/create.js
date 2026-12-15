@@ -1,12 +1,13 @@
 /**
  * Noel An Lành — Card Creator Controller (create.html)
- * Manages form state, live URL generation (?d=...), clipboard copy, and localStorage history.
+ * Generates ultra-short cloud links (?id=abc123) on Netlify,
+ * with automatic fallback to ?d=u:... when used locally via file://.
  */
 (function () {
-  const HISTORY_KEY = 'noel_an_lanh_created_cards_v1';
+  const HISTORY_KEY = 'noel_an_lanh_created_cards_v2';
   const MAX_HISTORY = 30;
 
-  const { DEFAULT_WISHES, encodeWishes } = window.ChristmasPersonalize;
+  const { DEFAULT_WISHES, encodeWishes, createShortCard } = window.ChristmasPersonalize;
   const FIELD_KEYS = Object.keys(DEFAULT_WISHES);
 
   const form = document.getElementById('wish-form');
@@ -24,13 +25,16 @@
   const historyEmpty = document.getElementById('history-empty');
   const btnClearHistory = document.getElementById('btn-clear-history');
 
+  let currentShortId = '';
   let currentEncoded = '';
   let currentCardUrl = '';
   let updateCounter = 0;
 
-  function buildTargetUrl(filename, encoded) {
-    const base = new URL(filename, window.location.href);
-    base.search = encoded ? '?d=' + encodeURIComponent(encoded) : '';
+  function buildUrl(page, queryKey, queryVal) {
+    const isFile = window.location.protocol === 'file:';
+    const target = page === 'card' ? (isFile ? './index.html' : './') : './greeting.html';
+    const base = new URL(target, window.location.href);
+    base.search = queryVal ? '?' + queryKey + '=' + encodeURIComponent(queryVal) : '';
     base.hash = '';
     return base.toString();
   }
@@ -62,11 +66,28 @@
     return count;
   }
 
+  function applyDisplayedLinks(key, val, changedCount, isShort) {
+    currentCardUrl = buildUrl('card', key, val);
+    const greetingUrl = buildUrl('greeting', key, val);
+
+    urlOutput.value = currentCardUrl;
+    btnPreviewCard.href = currentCardUrl;
+    btnPreviewGreeting.href = greetingUrl;
+
+    if (changedCount === 0) {
+      urlStats.textContent = 'Mặc định';
+    } else if (isShort) {
+      urlStats.textContent = 'Link ngắn • ' + changedCount + ' mục tùy chỉnh';
+    } else {
+      urlStats.textContent = changedCount + ' mục tùy chỉnh (bấm nút dưới để tạo link ngắn)';
+    }
+  }
+
   async function refreshOutput() {
     const token = ++updateCounter;
+    currentShortId = ''; // Invalidate old short ID whenever form changes
     const data = readFormData();
 
-    // Update live typography preview
     const name = data.n.trim();
     if (name) {
       previewRecipientName.textContent = name;
@@ -77,22 +98,11 @@
     previewTitle.textContent = data.ht.trim() || DEFAULT_WISHES.ht;
 
     const encoded = await encodeWishes(data);
-    if (token !== updateCounter) return; // Ignore stale async result
+    if (token !== updateCounter) return;
 
     currentEncoded = encoded;
-    currentCardUrl = buildTargetUrl('./index.html', encoded);
-    const greetingUrl = buildTargetUrl('./greeting.html', encoded);
-
-    urlOutput.value = currentCardUrl;
-    btnPreviewCard.href = currentCardUrl;
-    btnPreviewGreeting.href = greetingUrl;
-
     const changedCount = countChangedFields(data);
-    if (changedCount === 0) {
-      urlStats.textContent = 'Mặc định';
-    } else {
-      urlStats.textContent = changedCount + ' mục tùy chỉnh • ' + currentCardUrl.length + ' ký tự';
-    }
+    applyDisplayedLinks('d', encoded, changedCount, false);
   }
 
   function loadHistory() {
@@ -108,19 +118,18 @@
   function saveHistory(items) {
     try {
       localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, MAX_HISTORY)));
-    } catch (_) {
-      // Ignore storage quota errors
-    }
+    } catch (_) {}
   }
 
-  function addHistoryEntry(data, url, encoded) {
+  function addHistoryEntry(data, url, shortId, encoded) {
     const items = loadHistory();
     const label = data.n.trim() || 'Thiệp không tên';
     const entry = {
       id: Date.now().toString(36),
       label,
       url,
-      encoded,
+      shortId: shortId || '',
+      encoded: encoded || '',
       data,
       createdAt: new Date().toLocaleString('vi-VN', {
         hour: '2-digit',
@@ -130,8 +139,8 @@
       }),
     };
 
-    // Replace existing entry with same encoded payload to avoid duplicates
-    const filtered = items.filter((item) => item.encoded !== encoded);
+    const dedupeKey = shortId || encoded;
+    const filtered = items.filter((item) => (item.shortId || item.encoded) !== dedupeKey);
     filtered.unshift(entry);
     saveHistory(filtered);
     renderHistory();
@@ -139,8 +148,10 @@
 
   async function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(text);
-      return;
+      try {
+        await navigator.clipboard.writeText(text);
+        return;
+      } catch (_) {}
     }
     urlOutput.focus();
     urlOutput.select();
@@ -176,7 +187,7 @@
 
       const meta = document.createElement('p');
       meta.className = 'text-[11px] text-light-on-surface-variant/80';
-      meta.textContent = item.createdAt;
+      meta.textContent = item.shortId ? item.createdAt + ' • ?id=' + item.shortId : item.createdAt;
 
       info.appendChild(title);
       info.appendChild(meta);
@@ -191,7 +202,9 @@
         'p-1.5 rounded bg-light-surface-variant hover:bg-light-surface-container-high text-light-primary transition-colors cursor-pointer';
       copyBtn.innerHTML = '<span class="material-symbols-outlined text-sm">content_copy</span>';
       copyBtn.addEventListener('click', async () => {
-        const targetUrl = buildTargetUrl('./index.html', item.encoded);
+        const targetUrl = item.shortId
+          ? buildUrl('card', 'id', item.shortId)
+          : buildUrl('card', 'd', item.encoded);
         await copyText(targetUrl);
         copyBtn.innerHTML = '<span class="material-symbols-outlined text-sm text-light-tertiary">check</span>';
         setTimeout(() => {
@@ -256,15 +269,48 @@
   });
 
   btnCopy.addEventListener('click', async () => {
-    await refreshOutput();
-    await copyText(currentCardUrl);
-    if (currentEncoded) {
-      addHistoryEntry(readFormData(), currentCardUrl, currentEncoded);
+    const data = readFormData();
+    const changedCount = countChangedFields(data);
+
+    if (changedCount === 0) {
+      await copyText(currentCardUrl);
+      btnCopyLabel.textContent = 'Đã sao chép link mặc định!';
+      setTimeout(() => {
+        btnCopyLabel.textContent = 'Tạo link ngắn & sao chép';
+      }, 1800);
+      return;
     }
-    btnCopyLabel.textContent = 'Đã sao chép link!';
-    setTimeout(() => {
-      btnCopyLabel.textContent = 'Sao chép link & lưu lịch sử';
-    }, 1800);
+
+    btnCopy.disabled = true;
+    btnCopyLabel.textContent = 'Đang tạo link ngắn...';
+
+    try {
+      let shortId = currentShortId;
+      if (!shortId) {
+        shortId = await createShortCard(data);
+        currentShortId = shortId || '';
+      }
+
+      if (shortId) {
+        applyDisplayedLinks('id', shortId, changedCount, true);
+        await copyText(currentCardUrl);
+        addHistoryEntry(data, currentCardUrl, shortId, currentEncoded);
+        btnCopyLabel.textContent = 'Đã tạo & sao chép link ngắn!';
+      } else {
+        // Offline / file:// fallback
+        const encoded = await encodeWishes(data);
+        currentEncoded = encoded;
+        applyDisplayedLinks('d', encoded, changedCount, false);
+        await copyText(currentCardUrl);
+        addHistoryEntry(data, currentCardUrl, '', encoded);
+        btnCopyLabel.textContent = 'Đã sao chép link!';
+      }
+    } finally {
+      btnCopy.disabled = false;
+      setTimeout(() => {
+        btnCopyLabel.textContent = 'Tạo link ngắn & sao chép';
+      }, 2000);
+    }
   });
 
   btnClearHistory.addEventListener('click', () => {

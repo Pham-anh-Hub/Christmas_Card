@@ -1,7 +1,7 @@
 /**
  * Noel An Lành — Personalization Module
- * Encodes/decodes custom per-recipient wishes into a compact URL parameter (?d=...)
- * using diff-only JSON + deflate-raw compression (with UTF-8 Base64URL fallback).
+ * Supports ultra-short cloud links (?id=abc123 via Netlify Blobs)
+ * with automatic fallback to universal UTF-8 Base64URL (?d=u:...) for local/offline use.
  */
 (function (global) {
   const DEFAULT_WISHES = Object.freeze({
@@ -19,6 +19,32 @@
   });
 
   const ALLOWED_KEYS = Object.keys(DEFAULT_WISHES);
+  const CACHE_PREFIX = 'noel_card_cache_';
+  let cachedPromise = null;
+
+  function buildDiff(customData) {
+    if (!customData || typeof customData !== 'object') return {};
+    const diff = {};
+    for (const key of ALLOWED_KEYS) {
+      if (typeof customData[key] !== 'string') continue;
+      const value = customData[key].trim();
+      if (value && value !== DEFAULT_WISHES[key]) {
+        diff[key] = value;
+      }
+    }
+    return diff;
+  }
+
+  function sanitizeObject(parsed) {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    const sanitized = {};
+    for (const key of ALLOWED_KEYS) {
+      if (typeof parsed[key] === 'string' && parsed[key].trim()) {
+        sanitized[key] = parsed[key].trim();
+      }
+    }
+    return Object.keys(sanitized).length > 0 ? sanitized : null;
+  }
 
   function bytesToBase64Url(bytes) {
     let binary = '';
@@ -42,19 +68,6 @@
     return bytes;
   }
 
-  async function compressBytes(bytes) {
-    if (typeof CompressionStream === 'undefined') return null;
-    try {
-      const stream = new Blob([bytes])
-        .stream()
-        .pipeThrough(new CompressionStream('deflate-raw'));
-      const buffer = await new Response(stream).arrayBuffer();
-      return new Uint8Array(buffer);
-    } catch (_) {
-      return null;
-    }
-  }
-
   async function decompressBytes(bytes) {
     if (typeof DecompressionStream === 'undefined') return null;
     try {
@@ -69,67 +82,89 @@
   }
 
   /**
-   * Builds a minimal diff object comparing customData against DEFAULT_WISHES
-   * and encodes it into a compact URL-safe string.
+   * Encodes custom fields using universal UTF-8 Base64URL (works on all browsers & WebViews).
    */
   async function encodeWishes(customData) {
-    if (!customData || typeof customData !== 'object') return '';
-
-    const diff = {};
-    for (const key of ALLOWED_KEYS) {
-      if (typeof customData[key] !== 'string') continue;
-      const value = customData[key].trim();
-      if (value && value !== DEFAULT_WISHES[key]) {
-        diff[key] = value;
-      }
-    }
-
+    const diff = buildDiff(customData);
     if (Object.keys(diff).length === 0) return '';
-
-    const json = JSON.stringify(diff);
-    const rawBytes = new TextEncoder().encode(json);
-    const uncompressed = 'u:' + bytesToBase64Url(rawBytes);
-
-    const compressedBytes = await compressBytes(rawBytes);
-    if (compressedBytes) {
-      const compressed = 'z:' + bytesToBase64Url(compressedBytes);
-      return compressed.length < uncompressed.length ? compressed : uncompressed;
-    }
-
-    return uncompressed;
+    const rawBytes = new TextEncoder().encode(JSON.stringify(diff));
+    return 'u:' + bytesToBase64Url(rawBytes);
   }
 
   /**
-   * Decodes a ?d=... payload back into a sanitized partial wishes object.
-   * Returns null on empty or malformed input.
+   * Decodes ?d=... payload (supports both universal u: and legacy z:).
    */
   async function decodeWishes(encoded) {
     if (!encoded || typeof encoded !== 'string') return null;
-
     try {
       let bytes = null;
       if (encoded.startsWith('z:')) {
-        const compressed = base64UrlToBytes(encoded.slice(2));
-        bytes = await decompressBytes(compressed);
+        bytes = await decompressBytes(base64UrlToBytes(encoded.slice(2)));
       } else if (encoded.startsWith('u:')) {
         bytes = base64UrlToBytes(encoded.slice(2));
       } else {
         bytes = base64UrlToBytes(encoded);
       }
-
       if (!bytes) return null;
+      const parsed = JSON.parse(new TextDecoder().decode(bytes));
+      return sanitizeObject(parsed);
+    } catch (_) {
+      return null;
+    }
+  }
 
-      const json = new TextDecoder().decode(bytes);
-      const parsed = JSON.parse(json);
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        return null;
+  /**
+   * Saves custom wishes to Netlify Blobs and returns a 6-char short ID.
+   * Returns null if running locally (file://) or if the API is unavailable.
+   */
+  async function createShortCard(customData) {
+    if (window.location.protocol === 'file:') return null;
+    const diff = buildDiff(customData);
+    if (Object.keys(diff).length === 0) return null;
+
+    try {
+      const res = await fetch('/.netlify/functions/card', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(diff),
+      });
+      if (!res.ok) return null;
+      const payload = await res.json();
+      if (payload && payload.id) {
+        try {
+          sessionStorage.setItem(CACHE_PREFIX + payload.id, JSON.stringify(diff));
+        } catch (_) {}
+        return payload.id;
       }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
 
-      const sanitized = {};
-      for (const key of ALLOWED_KEYS) {
-        if (typeof parsed[key] === 'string' && parsed[key].trim()) {
-          sanitized[key] = parsed[key].trim();
-        }
+  async function fetchShortCard(id) {
+    if (!id) return null;
+    try {
+      const cached = sessionStorage.getItem(CACHE_PREFIX + id);
+      if (cached) {
+        const parsed = sanitizeObject(JSON.parse(cached));
+        if (parsed) return parsed;
+      }
+    } catch (_) {}
+
+    if (window.location.protocol === 'file:') return null;
+
+    try {
+      const res = await fetch('/.netlify/functions/card?id=' + encodeURIComponent(id), {
+        cache: 'no-store',
+      });
+      if (!res.ok) return null;
+      const payload = await res.json();
+      const sanitized = sanitizeObject(payload && payload.data);
+      if (sanitized) {
+        try {
+          sessionStorage.setItem(CACHE_PREFIX + id, JSON.stringify(sanitized));
+        } catch (_) {}
       }
       return sanitized;
     } catch (_) {
@@ -137,24 +172,52 @@
     }
   }
 
-  function getEncodedParam() {
+  function getUrlParams() {
     try {
-      return new URLSearchParams(window.location.search).get('d') || '';
+      const params = new URLSearchParams(window.location.search);
+      return {
+        id: (params.get('id') || '').trim(),
+        d: (params.get('d') || '').trim(),
+      };
     } catch (_) {
-      return '';
+      return { id: '', d: '' };
     }
   }
 
-  async function applyCardPersonalization() {
-    const rawParam = getEncodedParam();
-    if (!rawParam) return;
+  function getEncodedParam() {
+    return getUrlParams().d;
+  }
 
+  function loadCurrentWishes() {
+    if (cachedPromise) return cachedPromise;
+    cachedPromise = (async () => {
+      const { id, d } = getUrlParams();
+      if (id) {
+        const fromCloud = await fetchShortCard(id);
+        if (fromCloud) return fromCloud;
+      }
+      if (d) {
+        return decodeWishes(d);
+      }
+      return null;
+    })();
+    return cachedPromise;
+  }
+
+  async function applyCardPersonalization() {
+    const { id, d } = getUrlParams();
     const cardLink = document.getElementById('card-link');
     if (cardLink) {
-      cardLink.setAttribute('href', './greeting.html?d=' + encodeURIComponent(rawParam));
+      if (id) {
+        cardLink.setAttribute('href', './greeting.html?id=' + encodeURIComponent(id));
+      } else if (d) {
+        cardLink.setAttribute('href', './greeting.html?d=' + encodeURIComponent(d));
+      }
     }
 
-    const data = await decodeWishes(rawParam);
+    if (!id && !d) return;
+
+    const data = await loadCurrentWishes();
     if (!data || !data.n) return;
 
     const badge = document.getElementById('recipient-badge');
@@ -168,10 +231,10 @@
   }
 
   async function applyGreetingPersonalization() {
-    const rawParam = getEncodedParam();
-    if (!rawParam) return;
+    const { id, d } = getUrlParams();
+    if (!id && !d) return;
 
-    const data = await decodeWishes(rawParam);
+    const data = await loadCurrentWishes();
     if (!data) return;
 
     if (data.n) {
@@ -213,9 +276,14 @@
 
   global.ChristmasPersonalize = {
     DEFAULT_WISHES,
+    buildDiff,
     encodeWishes,
     decodeWishes,
+    createShortCard,
+    fetchShortCard,
+    getUrlParams,
     getEncodedParam,
+    loadCurrentWishes,
     applyCardPersonalization,
     applyGreetingPersonalization,
   };
