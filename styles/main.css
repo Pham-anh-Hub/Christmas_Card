@@ -1,0 +1,345 @@
+/* Noel An Lành — Design System Shared Styles */
+
+.material-symbols-outlined,
+.material-symbols-rounded,
+.material-symbols-sharp,
+.material-icons {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Soft edge fade mask blending the card into the parchment backdrop */
+.img-ombre-card {
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%),
+    linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, black 7%, black 93%, transparent 100%),
+    linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* Gentle entrance & continuous up-and-down floating animations */
+@keyframes card-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes card-float {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes caption-float {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-card-reveal {
+  will-change: transform;
+  animation:
+    card-fade-in 800ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    card-float 2.8s ease-in-out infinite;
+}
+
+.animate-caption-reveal {
+  will-change: transform;
+  animation:
+    card-fade-in 600ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both,
+    caption-float 2.6s ease-in-out 250ms infinite;
+}
+
+/* ==========================================================================
+   Trang Chúc Giáng Sinh (greeting.html) — Masks & Scroll-Reveal Animations
+   ========================================================================== */
+
+/* Full-bleed edge-to-edge ombre masks */
+.img-ombre-hero {
+  -webkit-mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
+}
+
+.img-ombre-band {
+  -webkit-mask-image: linear-gradient(to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.5) 10%,
+      black 22%,
+      black 78%,
+      rgba(0, 0, 0, 0.5) 90%,
+      transparent 100%);
+  mask-image: linear-gradient(to bottom,
+      transparent 0%,
+      rgba(0, 0, 0, 0.5) 10%,
+      black 22%,
+      black 78%,
+      rgba(0, 0, 0, 0.5) 90%,
+      transparent 100%);
+}
+
+.img-ombre-soft {
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, black 6%, black 94%, transparent 100%),
+    linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, black 6%, black 94%, transparent 100%),
+    linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* Hero initial entrance — slow, cinematic reveal */
+@keyframes hero-media-reveal {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes hero-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-hero-media {
+  will-change: opacity, transform;
+  animation: hero-media-reveal 1200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-hero-content {
+  will-change: opacity, transform;
+  animation: hero-reveal 1100ms cubic-bezier(0.16, 1, 0.3, 1) 280ms both;
+}
+
+/* Scroll-reveal animations — slow, clear, and silky-smooth choreography */
+.reveal-media {
+  transition:
+    opacity 1150ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1150ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-media.reveal-pending {
+  opacity: 0;
+  transform: translateY(42px) scale(0.97);
+}
+
+.reveal-media.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.reveal-text {
+  transition:
+    opacity 1000ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 1000ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-text.reveal-pending {
+  opacity: 0;
+  transform: translateY(34px);
+}
+
+.reveal-text.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger heading & wish body inside each revealed text block */
+.reveal-text h2 {
+  transition:
+    opacity 1000ms cubic-bezier(0.16, 1, 0.3, 1) 120ms,
+    transform 1000ms cubic-bezier(0.16, 1, 0.3, 1) 120ms;
+}
+
+.reveal-text p {
+  transition:
+    opacity 1050ms cubic-bezier(0.16, 1, 0.3, 1) 340ms,
+    transform 1050ms cubic-bezier(0.16, 1, 0.3, 1) 340ms;
+}
+
+.reveal-text.reveal-pending h2,
+.reveal-text.reveal-pending p {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.reveal-text.is-visible h2,
+.reveal-text.is-visible p {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Luminous festive emphasis for calligraphic headers on deep crimson surface */
+.heading-festive {
+  text-shadow:
+    0 2px 20px rgba(252, 211, 77, 0.24),
+    0 1px 2px rgba(64, 8, 13, 0.45);
+}
+
+/* Floating Gold/Bronze Spinning Vinyl Disc */
+@keyframes disc-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes music-pulse {
+
+  0%,
+  100% {
+    box-shadow:
+      0 6px 20px rgba(42, 6, 9, 0.45),
+      0 0 0 0 rgba(230, 194, 103, 0.5);
+  }
+
+  50% {
+    box-shadow:
+      0 6px 22px rgba(42, 6, 9, 0.45),
+      0 0 0 11px rgba(230, 194, 103, 0);
+  }
+}
+
+.gold-vinyl-btn {
+  border: 1.5px solid rgba(246, 221, 146, 0.78);
+  box-shadow:
+    0 6px 20px rgba(42, 6, 9, 0.45),
+    0 0 14px rgba(212, 162, 62, 0.28);
+  transition: transform 200ms ease-out, opacity 200ms ease-out;
+}
+
+.gold-vinyl-btn:hover {
+  transform: scale(1.06);
+}
+
+.gold-vinyl-btn:active {
+  transform: scale(0.95);
+}
+
+.gold-vinyl-btn.animate-music-pulse {
+  animation: music-pulse 2.2s ease-in-out infinite;
+}
+
+.gold-vinyl-disc {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    repeating-radial-gradient(circle at center,
+      rgba(92, 54, 10, 0.22) 0px,
+      rgba(92, 54, 10, 0.22) 1px,
+      transparent 1px,
+      transparent 3.5px),
+    conic-gradient(from 25deg,
+      #8f6218 0deg,
+      #e6c267 52deg,
+      #f8e4a0 85deg,
+      #b68024 135deg,
+      #7c5212 185deg,
+      #dfb655 245deg,
+      #f6de94 285deg,
+      #a8741e 330deg,
+      #8f6218 360deg);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 248, 214, 0.65),
+    inset 0 -2px 4px rgba(84, 48, 8, 0.55);
+  animation: disc-spin 6.5s linear infinite;
+  will-change: transform;
+}
+
+.gold-vinyl-disc.is-paused {
+  animation-play-state: paused;
+  filter: brightness(0.84) saturate(0.85);
+}
+
+.gold-vinyl-label {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #9e222b 0%, #6b1118 100%);
+  border: 1.5px solid #f4d685;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.gold-vinyl-slash {
+  position: absolute;
+  width: 28px;
+  height: 2px;
+  border-radius: 9999px;
+  background: #fde68a;
+  box-shadow: 0 1px 4px rgba(58, 8, 12, 0.8);
+  transform: rotate(-45deg) scaleX(0);
+  opacity: 0;
+  transition: transform 220ms ease-out, opacity 220ms ease-out;
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  .gold-vinyl-label {
+    width: 24px;
+    height: 24px;
+  }
+
+  .gold-vinyl-slash {
+    width: 36px;
+  }
+}
+
+.gold-vinyl-btn.is-muted .gold-vinyl-slash {
+  transform: rotate(-45deg) scaleX(1);
+  opacity: 0.95;
+}

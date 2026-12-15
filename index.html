@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giáng Sinh 2026</title>
+  <meta name="description"
+    content="Bạn nhận được một tấm thiệp Giáng sinh 2026 ấm áp. Ấn vào thiệp để mở lời chúc Giáng sinh.">
+
+  <!-- Google Fonts: Pinyon Script & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+    rel="stylesheet">
+
+  <!-- Tailwind CSS & Noel An Lành Design System Config -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./tailwind.config.js"></script>
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+
+<body data-page="card"
+  class="bg-light-secondary text-light-on-secondary font-body antialiased selection:bg-light-tertiary selection:text-light-on-tertiary">
+  <div
+    class="relative min-h-screen flex flex-col items-center justify-center px-gutter-lg py-gutter-xl md:px-gutter-xl md:py-section overflow-hidden">
+    <!-- Full-screen blurred parchment background sampled from the card artwork -->
+    <img src="./assets/images/christmas-card.png" alt="" aria-hidden="true"
+      class="fixed inset-0 w-full h-full object-cover scale-125 blur-3xl pointer-events-none select-none">
+
+    <main
+      class="relative z-10 w-full max-w-3xl mx-auto flex flex-col items-center text-center gap-gutter-md md:gap-gutter-lg">
+      <!-- Personalized recipient greeting (shown only when ?d=... includes recipient name) -->
+      <p id="recipient-badge" hidden data-design-text-token="title-lg"
+        class="animate-caption-reveal font-display text-title-lg md:text-headline-md text-light-on-secondary">
+        Gửi tặng <span id="recipient-name"></span>
+      </p>
+
+      <!-- Clickable Christmas greeting card -->
+      <div class="animate-card-reveal w-full max-w-sm md:max-w-xl">
+        <a id="card-link" href="./greeting.html"
+          aria-label="Mở thiệp Chúc Giáng Sinh"
+          class="christmas-card-link group block w-full rounded-md overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-on-secondary focus-visible:ring-offset-4 focus-visible:ring-offset-light-secondary transition-transform duration-gift-unwrap ease-gift-unwrap active:scale-95 md:hover:-translate-y-1.5 md:active:scale-[0.98]">
+          <img src="./assets/images/christmas-card.png" alt="Merry Christmas and Happy New Year"
+            class="w-full h-auto block scale-[1.01] img-ombre-card">
+        </a>
+      </div>
+
+      <!-- Responsive call-to-action hint (Mobile vs Desktop copy from Stitch) -->
+      <p data-design-text-token="body-sm"
+        class="animate-caption-reveal font-body text-body-sm text-light-on-secondary md:hidden">
+        Chạm vào thiệp nhé
+      </p>
+      <p data-design-text-token="body-sm"
+        class="animate-caption-reveal hidden md:block font-body text-body-sm text-light-on-secondary">
+        Ấn vào thiệp nhé
+      </p>
+    </main>
+  </div>
+
+  <script src="./js/personalize.js"></script>
+</body>
+
+</html>

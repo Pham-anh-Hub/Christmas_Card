@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giáng Sinh An Lành 2026</title>
+  <meta name="description"
+    content="Thiệp chúc mừng Giáng sinh 2026 ấm áp, an lành gửi đến gia đình, bạn bè và những người thân yêu.">
+
+  <!-- Google Fonts: Pinyon Script & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+    rel="stylesheet">
+
+  <!-- Tailwind CSS & Noel An Lành Design System Config -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./tailwind.config.js"></script>
+  <link rel="stylesheet" href="./styles/main.css">
+</head>
+
+<body data-page="greeting"
+  class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-tertiary selection:text-light-on-tertiary">
+  <div class="min-h-screen flex flex-col items-center">
+    <main class="w-full flex flex-col items-center">
+
+      <!-- Top Hero Image: Lời chúc mở đầu (full-bleed edge-to-edge) -->
+      <section id="hero" class="w-full flex flex-col items-center">
+        <img src="./assets/images/hero-nativity.jpg"
+          alt="Mừng Chúa Giáng Sinh — Ngôi Lời đã trở nên người phàm và cư ngụ giữa chúng ta"
+          class="animate-hero-media w-full aspect-[16/10] md:aspect-auto md:h-auto object-cover img-ombre-hero">
+
+        <div
+          class="animate-hero-content w-full md:max-w-3xl px-gutter-lg md:px-gutter-xl pt-gutter-xl md:pt-section pb-gutter-lg md:pb-gutter-xl flex flex-col items-center text-center gap-gutter-sm md:gap-gutter-md">
+          <div class="inline-flex items-center gap-3 text-light-tertiary">
+            <span class="w-6 md:w-12 h-px bg-light-tertiary/60"></span>
+            <span data-design-text-token="label-sm"
+              class="font-label text-label-sm-mobile md:text-label-sm text-light-tertiary tracking-wide">
+              Giáng Sinh 2026
+            </span>
+            <span class="w-6 md:w-12 h-px bg-light-tertiary/60"></span>
+          </div>
+
+          <p id="greeting-recipient" hidden data-design-text-token="display-md"
+            class="heading-festive font-display text-display-md-mobile md:text-display-md text-light-tertiary text-balance">
+            Gửi tặng <span id="greeting-recipient-name"></span>
+          </p>
+
+          <h1 data-wish-field="ht" data-design-text-token="display-lg"
+            class="heading-festive font-display text-display-lg-mobile md:text-display-lg text-light-primary text-balance">
+            Chúc Giáng Sinh An Lành &amp; Ấm Áp
+          </h1>
+
+          <p id="hero-lead" hidden data-wish-field="hl" data-design-text-token="body-lg"
+            class="font-body text-body-md md:text-body-lg text-light-on-surface-variant text-pretty md:max-w-2xl">
+          </p>
+        </div>
+      </section>
+
+      <div class="w-12 md:w-16 h-px bg-light-outline-variant my-gutter-md"></div>
+
+      <!-- Scroll-Reveal Section 1: Bình an bên mâm cơm sum vầy -->
+      <section id="story"
+        class="reveal-item w-full py-gutter-xl md:py-section flex flex-col items-center text-center gap-gutter-md md:gap-gutter-lg">
+        <img src="./assets/images/story-christmas-night.png"
+          alt="Tranh sơn dầu cổ điển khung cảnh đêm Giáng sinh ấm áp và an lành" loading="lazy"
+          class="reveal-media w-full aspect-[16/10] md:aspect-auto md:max-h-[580px] object-cover img-ombre-band">
+
+        <div
+          class="reveal-text w-full md:max-w-3xl px-gutter-lg md:px-gutter-xl flex flex-col items-center gap-gutter-sm md:gap-gutter-md pt-gutter-sm">
+          <h2 data-wish-field="s1t" data-design-text-token="display-md"
+            class="heading-festive font-display text-display-md-mobile md:text-display-md text-light-primary text-balance">
+            Mừng Chúa Giáng sinh
+          </h2>
+          <p data-wish-field="s1b" data-design-text-token="body-lg"
+            class="font-body text-body-md md:text-body-lg text-light-on-surface-variant text-pretty md:max-w-2xl">
+            Mong rằng mùa đông này luôn có thật nhiều tiếng cười, những cái ôm thật chặt và những buổi tối bình yên bên
+            những người thương yêu nhất.
+          </p>
+        </div>
+      </section>
+
+      <div class="w-12 md:w-16 h-px bg-light-outline-variant my-gutter-md"></div>
+
+      <!-- Scroll-Reveal Section 2: Ánh sáng hy vọng cho năm mới -->
+      <section id="blessing"
+        class="reveal-item w-full py-gutter-xl md:py-section flex flex-col items-center text-center gap-gutter-md md:gap-gutter-lg">
+        <!-- Mobile: full-bleed square image -->
+        <img src="./assets/images/blessing-holy-family.jpg" alt="Gia đình Thánh Gia dưới ánh sao Giáng sinh ấm áp"
+          loading="lazy" class="reveal-media w-full aspect-square object-cover img-ombre-band md:hidden">
+
+        <!-- Desktop: full-bleed blurred ambient backdrop + centered soft-edge square artwork -->
+        <div
+          class="reveal-media relative hidden md:flex w-full justify-center items-center overflow-hidden img-ombre-band">
+          <img src="./assets/images/blessing-holy-family.jpg" alt="" aria-hidden="true" loading="lazy"
+            class="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-55 pointer-events-none select-none">
+          <img src="./assets/images/blessing-holy-family.jpg" alt="Gia đình Thánh Gia dưới ánh sao Giáng sinh ấm áp"
+            loading="lazy" class="relative z-10 w-full max-w-xl aspect-square object-cover img-ombre-soft">
+        </div>
+
+        <div
+          class="reveal-text w-full md:max-w-3xl px-gutter-lg md:px-gutter-xl flex flex-col items-center gap-gutter-sm md:gap-gutter-md pt-gutter-sm">
+          <h2 data-wish-field="s2t" data-design-text-token="display-md"
+            class="heading-festive font-display text-display-md-mobile md:text-display-md text-light-primary text-balance">
+            Ánh sáng hy vọng cho năm mới
+          </h2>
+          <p data-wish-field="s2b" data-design-text-token="body-lg"
+            class="font-body text-body-md md:text-body-lg text-light-on-surface-variant text-pretty md:max-w-2xl">
+            Nguyện cầu ánh sao Giáng sinh dịu dàng soi rọi mọi nẻo đường, mang đến niềm tin, sự bình tâm và những khởi
+            đầu thật đẹp cho chặng đường phía trước.
+          </p>
+        </div>
+      </section>
+
+      <div class="w-12 md:w-16 h-px bg-light-outline-variant my-gutter-md"></div>
+
+      <!-- Scroll-Reveal Section 3: Lời chúc khép lại -->
+      <section id="wishes"
+        class="reveal-item w-full py-gutter-xl md:py-section flex flex-col items-center text-center gap-gutter-md md:gap-gutter-lg">
+        <img src="./assets/images/wishes-merry-christmas.jpg" alt="Chúc Giáng Sinh An Lành — Merry Christmas"
+          loading="lazy"
+          class="reveal-media w-full aspect-[16/10] md:aspect-auto md:h-auto object-cover img-ombre-band">
+
+        <div
+          class="reveal-text w-full md:max-w-3xl px-gutter-lg md:px-gutter-xl flex flex-col items-center gap-gutter-sm md:gap-gutter-md pt-gutter-sm">
+          <h2 data-wish-field="s3t" data-design-text-token="headline-lg"
+            class="heading-festive font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary text-balance">
+            Một mùa Noel trọn vẹn yêu thương
+          </h2>
+          <p data-wish-field="s3b" data-design-text-token="body-lg"
+            class="font-body text-body-md md:text-body-lg text-light-on-surface-variant text-pretty md:max-w-2xl">
+            Cảm ơn vì đã luôn ở bên, sẻ chia và đồng hành qua bao khoảnh khắc đáng nhớ. Chúc bạn một mùa Giáng sinh thật
+            khỏe mạnh, an nhiên và một năm mới rạng rỡ niềm vui.
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Minimal Footer / Closing Signature -->
+    <footer
+      class="reveal-text w-full md:max-w-3xl mx-auto px-gutter-lg md:px-gutter-xl pt-section pb-20 md:py-section text-center">
+      <p data-wish-field="f" data-design-text-token="title-lg"
+        class="heading-festive font-display text-title-lg text-light-tertiary md:hidden">
+        Noel An Lành 2026 — Gửi trọn yêu thương.
+      </p>
+      <p data-wish-field="f" data-design-text-token="headline-md"
+        class="heading-festive hidden md:block font-display text-headline-md text-light-tertiary">
+        Noel An Lành 2026 — Gửi trọn yêu thương đến mọi nhà.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Floating Gold/Bronze Spinning Vinyl Disc Music Button -->
+  <div id="music-player" class="fixed bottom-3.5 right-3.5 md:bottom-7 md:right-7 z-40">
+    <button type="button" id="music-toggle" aria-label="Bật / Tắt nhạc nền Giáng sinh"
+      class="gold-vinyl-btn relative w-11 h-11 md:w-14 md:h-14 rounded-full flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-tertiary focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface">
+      <span id="music-disc" class="gold-vinyl-disc is-paused absolute" aria-hidden="true">
+        <span class="gold-vinyl-label">
+          <span id="music-note-icon"
+            class="material-symbols-outlined text-[12px] md:text-[15px] text-light-tertiary">music_note</span>
+        </span>
+      </span>
+      <span id="music-mute-slash" class="gold-vinyl-slash" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <script src="./js/personalize.js"></script>
+  <script src="./js/greeting.js"></script>
+  <script src="./js/music.js"></script>
+</body>
+
+</html>

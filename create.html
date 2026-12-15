@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tạo Thiệp Giáng Sinh</title>
+  <meta name="description"
+    content="Soạn lời chúc Giáng sinh riêng cho từng người nhận và tạo link gửi nhanh qua Zalo, Messenger.">
+
+  <!-- Google Fonts: Pinyon Script (Display) & Be Vietnam Pro (Form UI) & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Pinyon+Script&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+    rel="stylesheet">
+
+  <!-- Tailwind CSS & Noel An Lành Design System Config -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="./tailwind.config.js"></script>
+  <link rel="stylesheet" href="./styles/main.css">
+  <style>
+    .font-ui {
+      font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+    }
+  </style>
+</head>
+
+<body
+  class="bg-light-surface text-light-on-surface font-ui antialiased selection:bg-light-tertiary selection:text-light-on-tertiary">
+  <div class="min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="border-b border-light-outline-variant/60 bg-light-surface-dim/60 backdrop-blur-sm">
+      <div
+        class="max-w-6xl mx-auto px-gutter-md md:px-gutter-xl py-gutter-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-light-tertiary">Noel An Lành 2026 • Công cụ tạo
+            thiệp</p>
+          <h1 class="font-display text-display-md-mobile md:text-display-md text-light-primary mt-1">
+            Tạo Thiệp Chúc Giáng Sinh Riêng
+          </h1>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <a href="./index.html" target="_blank" rel="noopener"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded text-sm font-medium bg-light-surface-variant hover:bg-light-surface-container-high border border-light-outline-variant text-light-primary transition-colors">
+            <span class="material-symbols-outlined text-base">mail</span>
+            <span>Thiệp mặc định</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 2-column workspace -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Left Column: Editor Form -->
+        <form id="wish-form" class="lg:col-span-7 flex flex-col gap-gutter-lg" autocomplete="off">
+
+          <!-- Card 1: Recipient & Hero -->
+          <section
+            class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant/70 p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-base font-semibold text-light-tertiary flex items-center gap-2">
+                <span class="material-symbols-outlined text-lg">person_heart</span>
+                <span>1. Người nhận &amp; Phần mở đầu</span>
+              </h2>
+              <button type="button" id="btn-reset"
+                class="inline-flex items-center gap-1 text-xs font-medium text-light-on-surface-variant hover:text-light-primary transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-sm">restart_alt</span>
+                <span>Đặt lại mặc định</span>
+              </button>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="field-n" class="text-sm font-medium text-light-primary">
+                Tên người nhận <span class="text-light-tertiary font-normal">(hiện ở trang bìa &amp; đầu trang
+                  chúc)</span>
+              </label>
+              <input id="field-n" name="n" type="text" maxlength="80" placeholder="VD: Bố Mẹ, Minh Anh, Anh Tuấn..."
+                class="w-full rounded bg-light-primary-container/80 border border-light-outline-variant text-sm text-light-primary placeholder:text-light-outline/60 focus:border-light-tertiary focus:ring-1 focus:ring-light-tertiary px-3.5 py-2.5">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="field-ht" class="text-sm font-medium text-light-primary">Tiêu đề chính</label>
+              <input id="field-ht" name="ht" type="text" maxlength="140"
+                class="w-full rounded bg-light-primary-container/80 border border-light-outline-variant text-sm text-light-primary placeholder:text-light-outline/60 focus:border-light-tertiary focus:ring-1 focus:ring-light-tertiary px-3.5 py-2.5">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="field-hl" class="text-sm font-medium text-light-primary">
+                Lời dẫn ngắn mở đầu <span class="text-light-on-surface-variant/80 font-normal">(tuỳ chọn — để trống sẽ
+                  giữ bố cục tối giản)</span>
+              </label>
+              <textarea id="field-hl" name="hl" rows="2" maxlength="300"
+                placeholder="VD: Gửi đến người bạn tuyệt vời nhất của mình một mùa Noel thật ấm áp..."
+                class="w-full rounded bg-light-primary-container/80 border border-light-outline-variant text-sm text-light-primary placeholder:text-light-outline/60 focus:border-light-tertiary focus:ring-1 focus:ring-light-tertiary px-3.5 py-2.5 resize-y"></textarea>
+            </div>
+          </section>
+
+          <!-- Card 2: Section 1 -->
+          <section
+            class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant/70 p-gutter-lg flex flex-col gap-gutter-md">
+            <h2 class="text-base font-semibold text-light-tertiary flex items-center gap-2">
+              <span class="material-symbols-outlined text-lg">auto_awesome</span>
+              <span>2. Lời chúc Phần 1 (Ảnh đêm Giáng sinh)</span>
+            </h2>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="field-s1t" class="text-sm font-medium text-light-primary">Tiêu đề Phần 1</label>
+              <input id="field-s1t" name="s1t" type="text" maxlength="120"
+                class="w-full rounded bg-light-primary-container/80 border border-light-outline-variant text-sm text-light-primary focus:border-light-tertiary focus:ring-1 focus:ring-light-tertiary px-3.5 py-2.5">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="field-s1b" class="text-sm font-medium text-light-primary">Nội dung lời chúc Phần 1</label>
+              <textarea id="field-s1b" name="s1b" rows="3" maxlength="500"
+                class="w-full rounded bg-light-primary-container/80 border border-light-outline-variant text-sm text-light-primary focus:border-light-tertiary focus:ring-1 focus:ring-light-tertiary px-3.5 py-2.5 resize-y"></textarea>
+            </div>
+          </section>
+
+          <!-- Card 3: Section 2 -->
+          <section
+            class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant/70 p-gutter-lg flex flex-col gap-gutter-md">
+            <h2 class="text-base font-semibold text-light-tertiary flex items-center gap-2">
+              <span class="material-symbols-outlined text-lg">star</span>
+              <span>3. Lời chúc Phần 2 (Ảnh Thánh Gia)</span>
+            </h2>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="field-s2t" class="text-sm font-medium text-light-primary">Tiêu đề Phần 2</label>
+              <input id="field-s2t" name="s2t" type="text" maxlength="120"
+                class="w-full rounded bg-light-primary-container/80 border border-light-outline-variant text-sm text-light-primary focus:border-light-tertiary focus:ring-1 focus:ring-light-tertiary px-3.5 py-2.5">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="field-s2b" class="text-sm font-medium text-light-primary">Nội dung lời chúc Phần 2</label>
+              <textarea id="field-s2b" name="s2b" rows="3" maxlength="500"
+                class="w-full rounded bg-light-primary-container/80 border border-light-outline-variant text-sm text-light-primary focus:border-light-tertiary focus:ring-1 focus:ring-light-tertiary px-3.5 py-2.5 resize-y"></textarea>
+            </div>
+          </section>
+
+          <!-- Card 4: Section 3 & Footer -->
+          <section
+            class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant/70 p-gutter-lg flex flex-col gap-gutter-md">
+            <h2 class="text-base font-semibold text-light-tertiary flex items-center gap-2">
+              <span class="material-symbols-outlined text-lg">favorite</span>
+              <span>4. Lời chúc khép lại &amp; Chữ ký</span>
+            </h2>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="field-s3t" class="text-sm font-medium text-light-primary">Tiêu đề Phần 3</label>
+              <input id="field-s3t" name="s3t" type="text" maxlength="120"
+                class="w-full rounded bg-light-primary-container/80 border border-light-outline-variant text-sm text-light-primary focus:border-light-tertiary focus:ring-1 focus:ring-light-tertiary px-3.5 py-2.5">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="field-s3b" class="text-sm font-medium text-light-primary">Nội dung lời chúc Phần 3</label>
+              <textarea id="field-s3b" name="s3b" rows="3" maxlength="500"
+                class="w-full rounded bg-light-primary-container/80 border border-light-outline-variant text-sm text-light-primary focus:border-light-tertiary focus:ring-1 focus:ring-light-tertiary px-3.5 py-2.5 resize-y"></textarea>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="field-f" class="text-sm font-medium text-light-primary">Chữ ký / Dòng cuối trang</label>
+              <input id="field-f" name="f" type="text" maxlength="160"
+                class="w-full rounded bg-light-primary-container/80 border border-light-outline-variant text-sm text-light-primary focus:border-light-tertiary focus:ring-1 focus:ring-light-tertiary px-3.5 py-2.5">
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="field-m" class="text-sm font-medium text-light-primary">
+                Nhạc nền mở đầu <span class="text-light-on-surface-variant/80 font-normal">(từ danh sách cố định trong assets/audio)</span>
+              </label>
+              <select id="field-m" name="m"
+                class="w-full rounded bg-light-primary-container/80 border border-light-outline-variant text-sm text-light-primary focus:border-light-tertiary focus:ring-1 focus:ring-light-tertiary px-3.5 py-2.5">
+                <option value="">Mặc định (bài đầu tiên trong danh sách)</option>
+              </select>
+            </div>
+          </section>
+
+        </form>
+
+        <!-- Right Column: Sticky Share Box & History -->
+        <aside class="lg:col-span-5 lg:sticky lg:top-6 flex flex-col gap-gutter-lg">
+
+          <!-- Share & Preview Card -->
+          <section
+            class="rounded-md bg-light-primary-container border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-base font-semibold text-light-primary flex items-center gap-2">
+                <span class="material-symbols-outlined text-lg text-light-tertiary">link</span>
+                <span>Link thiệp cá nhân hóa</span>
+              </h2>
+              <span id="url-stats"
+                class="text-xs px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-on-surface-variant">
+                Mặc định
+              </span>
+            </div>
+
+            <!-- Live typography preview snippet -->
+            <div class="rounded bg-light-surface/90 border border-light-outline-variant/60 p-gutter-md text-center">
+              <p id="preview-recipient" class="font-display text-2xl text-light-tertiary" hidden>
+                Gửi tặng <span id="preview-recipient-name"></span>
+              </p>
+              <p id="preview-title" class="font-display text-3xl text-light-primary leading-snug mt-0.5">
+                Chúc Giáng Sinh An Lành &amp; Ấm Áp
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <label for="generated-url" class="text-xs font-medium text-light-on-surface-variant">
+                Đường dẫn gửi cho người nhận:
+              </label>
+              <textarea id="generated-url" readonly rows="3"
+                class="w-full rounded bg-light-surface-container-lowest border border-light-outline-variant text-xs font-mono text-light-on-surface-variant px-3 py-2 resize-none focus:border-light-tertiary focus:ring-1 focus:ring-light-tertiary"></textarea>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+              <button type="button" id="btn-copy"
+                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-semibold text-sm hover:bg-light-secondary transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-lg">content_copy</span>
+                <span id="btn-copy-label">Sao chép link &amp; lưu lịch sử</span>
+              </button>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <a id="btn-preview-card" href="./index.html" target="_blank" rel="noopener"
+                  class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-light-surface-variant hover:bg-light-surface-container-high border border-light-outline-variant text-xs font-medium text-light-primary transition-colors">
+                  <span class="material-symbols-outlined text-base">drafts</span>
+                  <span>Xem trang bìa</span>
+                </a>
+                <a id="btn-preview-greeting" href="./greeting.html" target="_blank" rel="noopener"
+                  class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-light-surface-variant hover:bg-light-surface-container-high border border-light-outline-variant text-xs font-medium text-light-primary transition-colors">
+                  <span class="material-symbols-outlined text-base">visibility</span>
+                  <span>Xem trang chúc</span>
+                </a>
+              </div>
+            </div>
+          </section>
+
+          <!-- Saved History Card -->
+          <section
+            class="rounded-md bg-light-surface-container-lowest border border-light-outline-variant/70 p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold text-light-primary flex items-center gap-2">
+                <span class="material-symbols-outlined text-base text-light-tertiary">history</span>
+                <span>Thiệp đã tạo gần đây</span>
+              </h2>
+              <button type="button" id="btn-clear-history" hidden
+                class="text-xs text-light-outline hover:text-light-primary transition-colors cursor-pointer">
+                Xóa tất cả
+              </button>
+            </div>
+
+            <div id="history-empty" class="text-xs text-light-on-surface-variant/80 py-2">
+              Chưa có thiệp nào được lưu. Khi bạn bấm <strong>Sao chép link</strong>, thiệp sẽ được lưu tại đây để tiện
+              quản lý.
+            </div>
+
+            <ul id="history-list" class="flex flex-col gap-2" hidden></ul>
+          </section>
+
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script src="./js/music.js"></script>
+  <script src="./js/personalize.js"></script>
+  <script src="./js/create.js"></script>
+</body>
+
+</html>

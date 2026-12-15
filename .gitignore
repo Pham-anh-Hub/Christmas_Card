@@ -1,0 +1,8 @@
+# Local agent skills & workspace metadata
+.agents/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
